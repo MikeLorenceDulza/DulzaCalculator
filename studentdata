@@ -1,0 +1,235 @@
+import java.io.*;
+import java.util.Scanner;
+
+public class student {
+
+    static String[] names = new String[100];
+    static double[] grades = new double[100];
+    static int count = 0;
+
+    static final String FILE_NAME = "students.csv";
+
+    static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        loadFromFile();
+
+        int choice;
+
+        do {
+            System.out.println("\nSTUDENT RECORD SYSTEM");
+            System.out.println("1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. Update Student");
+            System.out.println("4. Delete Student");
+            System.out.println("5. Search Student");
+            System.out.println("6. Compute Average");
+            System.out.println("7. Sort Grades");
+            System.out.println("0. Exit");
+
+            System.out.print("Choose: ");
+            choice = scanner.nextInt();
+            scanner.nextLine();
+
+            switch(choice) {
+                case 1: addStudent(); break;
+                case 2: viewStudents(); break;
+                case 3: updateStudent(); break;
+                case 4: deleteStudent(); break;
+                case 5: searchStudent(); break;
+                case 6: computeAverage(); break;
+                case 7: sortGrades(); break;
+            }
+
+        } while(choice != 0);
+
+        System.out.println("Program closed.");
+    }
+
+    static void addStudent() {
+
+        System.out.print("Enter name: ");
+        names[count] = scanner.nextLine();
+
+        System.out.print("Enter grade: ");
+        grades[count] = scanner.nextDouble();
+        scanner.nextLine();
+
+        count++;
+
+        saveToFile();
+
+        System.out.println("Student added successfully.");
+    }
+
+    static void viewStudents() {
+
+        if(count == 0) {
+            System.out.println("No records found.");
+            return;
+        }
+
+        for(int i = 0; i < count; i++) {
+            System.out.println(i + " - " + names[i] + " : " + grades[i]);
+        }
+    }
+
+    static void updateStudent() {
+
+        viewStudents();
+
+        System.out.print("Enter index to update: ");
+        int index = scanner.nextInt();
+        scanner.nextLine();
+
+        if(index >= 0 && index < count) {
+
+            System.out.print("New name: ");
+            names[index] = scanner.nextLine();
+
+            System.out.print("New grade: ");
+            grades[index] = scanner.nextDouble();
+            scanner.nextLine();
+
+            saveToFile();
+
+            System.out.println("Record updated.");
+        }
+        else {
+            System.out.println("Invalid index.");
+        }
+    }
+
+    static void deleteStudent() {
+
+        viewStudents();
+
+        System.out.print("Enter index to delete: ");
+        int index = scanner.nextInt();
+
+        if(index >= 0 && index < count) {
+
+            for(int i = index; i < count - 1; i++) {
+                names[i] = names[i+1];
+                grades[i] = grades[i+1];
+            }
+
+            count--;
+
+            saveToFile();
+
+            System.out.println("Record deleted.");
+        }
+        else {
+            System.out.println("Invalid index.");
+        }
+    }
+
+    static void searchStudent() {
+
+        System.out.print("Enter name to search: ");
+        String search = scanner.nextLine();
+
+        for(int i = 0; i < count; i++) {
+            if(names[i].equalsIgnoreCase(search)) {
+                System.out.println("Found: " + names[i] + " - " + grades[i]);
+                return;
+            }
+        }
+
+        System.out.println("Student not found.");
+    }
+
+    static void computeAverage() {
+
+        if(count == 0) {
+            System.out.println("No records.");
+            return;
+        }
+
+        double sum = 0;
+
+        for(int i = 0; i < count; i++) {
+            sum += grades[i];
+        }
+
+        double average = sum / count;
+
+        System.out.println("Average grade: " + average);
+    }
+
+    static void sortGrades() {
+
+        for(int i = 0; i < count-1; i++) {
+            for(int j = 0; j < count-i-1; j++) {
+
+                if(grades[j] > grades[j+1]) {
+
+                    double tempGrade = grades[j];
+                    grades[j] = grades[j+1];
+                    grades[j+1] = tempGrade;
+
+                    String tempName = names[j];
+                    names[j] = names[j+1];
+                    names[j+1] = tempName;
+                }
+            }
+        }
+
+        saveToFile();
+
+        System.out.println("Grades sorted.");
+    }
+
+
+    static void saveToFile() {
+
+        try {
+
+            FileWriter writer = new FileWriter(FILE_NAME);
+
+            for(int i = 0; i < count; i++) {
+                writer.write(names[i] + "," + grades[i] + "\n");
+            }
+
+            writer.close();
+
+        } catch(IOException e) {
+            System.out.println("Error saving file.");
+        }
+    }
+
+    static void loadFromFile() {
+
+        try {
+
+            File file = new File(FILE_NAME);
+
+            if(!file.exists()) {
+                file.createNewFile();
+                return;
+            }
+
+            Scanner fileScanner = new Scanner(file);
+
+            while(fileScanner.hasNextLine()) {
+
+                String line = fileScanner.nextLine();
+                String[] data = line.split(",");
+
+                names[count] = data[0];
+                grades[count] = Double.parseDouble(data[1]);
+
+                count++;
+            }
+
+            fileScanner.close();
+
+            System.out.println("Records loaded successfully.");
+
+        } catch(Exception e) {
+            System.out.println("Error loading file.");
+        }
+    }
+}
